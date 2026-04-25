@@ -1,3 +1,5 @@
+
+
 import json
 import os
 import re
@@ -7,6 +9,9 @@ from typing import Optional
 import google.generativeai as genai
 import requests
 import streamlit as st
+
+from dotenv import load_dotenv
+load_dotenv()
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 HERA_API_KEY = os.environ.get("HERA_API_KEY")
@@ -323,6 +328,17 @@ if st.session_state["stage"] == "done":
         )
     with st.expander("Raw Hera response", expanded=False):
         st.json(data)
+    
+    if "outputs" in data and len(data["outputs"]) > 0:
+        video_url = data["outputs"][0].get("file_url")
+        if video_url:
+            st.success("Video generated successfully 🎬")
+            st.video(video_url)
+            st.markdown(f"[Download video]({video_url})")
+        else:
+            st.error("No video URL found.")
+    else:
+        st.error("Invalid Hera response format.")
 
 if st.session_state["stage"] == "error" and st.session_state["error"]:
     st.error(st.session_state["error"])
